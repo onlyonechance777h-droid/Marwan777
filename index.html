@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>عيادة الدكتورة زينة 3D | محاكي الكشف الطبي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top HUD -->
+    <header class="hud-bar" aria-label="شريط المعلومات">
+      <div class="hud-brand">
+        <img id="doctorHudAvatar" class="hud-avatar hidden" alt="صورة الدكتورة" />
+        <span id="brandFallbackIcon" class="brand-icon" aria-hidden="true">🩺</span>
+        <div>
+          <div class="brand-title">عيادة الدكتورة زينة <span class="badge-3d">3D</span></div>
+          <div class="brand-sub" id="caseLabel">حالة #1: إرهاق وسهر كتير</div>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-pill" title="تقدم الكشف">
+          <span>📋</span>
+          <span id="progressText">0/5</span>
+        </div>
+        <div class="stat-pill" title="حالة المريضة">
+          <span>💖</span>
+          <div class="mini-bar"><div id="moodFill" class="mini-bar-fill"></div></div>
+        </div>
+        <button id="soundBtn" class="icon-btn" type="button" title="الصوت" aria-label="تشغيل أو كتم الصوت">🔊</button>
+        <button id="customizeBtn" class="icon-btn" type="button" title="تعديل الشخصيات" aria-label="تعديل أسماء وصور الشخصيات">👩‍⚕️</button>
+        <button id="reportBtn" class="icon-btn report-trigger" type="button" title="الروشتة" aria-label="عرض الروشتة والتشخيص">📄</button>
+      </div>
+    </header>
+
+    <!-- Main 3D Clinic Stage -->
+    <main class="clinic-stage" id="clinicStage">
+      <div id="viewport3d" class="viewport-3d" role="region" aria-label="مشهد العيادة ثلاثي الأبعاد">
+        <!-- Three.js Canvas injects here -->
+
+        <!-- Loading / WebGL notice -->
+        <div id="loadingOverlay" class="loading-overlay">
+          <div class="spinner"></div>
+          <p>جاري تجهيز العيادة 3D…</p>
+        </div>
+
+        <!-- Camera Presets -->
+        <div class="cam-controls" aria-label="زوايا الكاميرا">
+          <button class="cam-btn active" data-cam="pov" type="button">👁️ منظور الدكتورة</button>
+          <button class="cam-btn" data-cam="head" type="button">🛏️ قريبة للوش</button>
+          <button class="cam-btn" data-cam="desk" type="button">🪑 المكتب</button>
+          <button class="cam-btn" data-cam="overview" type="button">🎥 العيادة</button>
+        </div>
+
+        <!-- Floating Quick Exam Button (middle-right, disappears on click) -->
+        <button id="quickExamBtn" class="floating-exam-btn" type="button">🩺 كشف</button>
+
+        <!-- Floating Name Tags (projected from 3D world) -->
+        <div id="doctorTag" class="tag-3d doctor-tag">د. زينة</div>
+        <div id="patientTag" class="tag-3d patient-tag">المريضة: شهد</div>
+
+        <!-- Speech Bubbles -->
+        <div id="doctorBubble" class="speech-bubble doctor-bubble hidden" role="status"></div>
+        <div id="patientBubble" class="speech-bubble patient-bubble hidden" role="status"></div>
+
+        <!-- Progress Ring while examining -->
+        <div id="examRing" class="exam-ring hidden" aria-hidden="true">
+          <svg viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="32" class="ring-bg" />
+            <circle id="ringArc" cx="40" cy="40" r="32" class="ring-arc" />
+          </svg>
+          <span id="ringEmoji">🩺</span>
+        </div>
+
+        <!-- Bottom Hint -->
+        <div id="hintBanner" class="hint-banner">
+          🖐️ اختاري أداة من تحت • حرّكي الماوس/إصبعك لتحريك إيد الدكتورة واضغطي على المريضة!
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Tool Dock -->
+    <footer class="tool-dock" aria-label="أدوات الكشف الطبي">
+      <div class="tool-dock-inner" id="toolList">
+        <button class="tool-card" data-tool="thermometer" type="button">
+          <span class="tool-emoji">🌡️</span>
+          <span class="tool-label">الترمومتر</span>
+          <span class="tool-badge">✓</span>
+        </button>
+        <button class="tool-card" data-tool="stethoscope" type="button">
+          <span class="tool-emoji">🩺</span>
+          <span class="tool-label">السماعة</span>
+          <span class="tool-badge">✓</span>
+        </button>
+        <button class="tool-card" data-tool="bp" type="button">
+          <span class="tool-emoji">🩸</span>
+          <span class="tool-label">الضغط</span>
+          <span class="tool-badge">✓</span>
+        </button>
+        <button class="tool-card" data-tool="penlight" type="button">
+          <span class="tool-emoji">🔦</span>
+          <span class="tool-label">كشاف الفحص</span>
+          <span class="tool-badge">✓</span>
+        </button>
+        <button class="tool-card" data-tool="icepack" type="button">
+          <span class="tool-emoji">🧊</span>
+          <span class="tool-label">كمادة باردة</span>
+          <span class="tool-badge">✓</span>
+        </button>
+        <button class="tool-card" data-tool="tea" type="button">
+          <span class="tool-emoji">🍵</span>
+          <span class="tool-label">شاي ودواء</span>
+          <span class="tool-badge">✓</span>
+        </button>
+        <button class="tool-card" data-tool="bandaid" type="button">
+          <span class="tool-emoji">🩹</span>
+          <span class="tool-label">لزقة كيوت</span>
+          <span class="tool-badge">✓</span>
+        </button>
+        <button class="tool-card" data-tool="syringe" type="button">
+          <span class="tool-emoji">💉</span>
+          <span class="tool-label">حقنة</span>
+          <span class="tool-badge">✓</span>
+        </button>
+      </div>
+    </footer>
+
+    <!-- Clean Welcome Entry Overlay -->
+    <div id="welcomeOverlay" class="modal-backdrop welcome-backdrop">
+      <div class="welcome-card" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+        <div class="welcome-avatars">
+          <img id="welcomeDoctorImg" class="welcome-avatar hidden" alt="د. زينة" />
+          <img id="welcomePatientImg" class="welcome-avatar patient-ring hidden" alt="شهد" />
+        </div>
+        <h1 id="welcomeTitle">لعبة الدكتورة زينة والمريضة شهد</h1>
+        <button id="enterClinicBtn" class="primary-btn welcome-btn" type="button">ENTER</button>
+        <div class="welcome-credit">By Eng/Marwan Mohamed</div>
+      </div>
+    </div>
+
+    <!-- Customization Modal (opened from top-right icon anytime) -->
+    <div id="setupModal" class="modal-backdrop hidden">
+      <div class="modal-card setup-card" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+        <div class="modal-header">
+          <h1 id="setupTitle">🩺 عيادة الدكتورة زينة 3D</h1>
+          <p>اكتبي أسماء صحباتك (وممكن ترفعي صورهم اختيارياً عشان تبان على الوش الـ 3D!)</p>
+        </div>
+
+        <div class="setup-grid">
+          <!-- Doctor Setup -->
+          <section class="char-box doctor-box">
+            <h2>👩‍⚕️ الدكتورة</h2>
+            <label class="field">
+              <span>الاسم</span>
+              <input id="doctorNameInput" type="text" maxlength="16" value="زينة" placeholder="اسم الدكتورة" />
+            </label>
+            <div class="row-fields">
+              <label class="field">
+                <span>الشكل</span>
+                <select id="doctorStyleInput">
+                  <option value="hair" selected>شعر</option>
+                  <option value="hijab">حجاب</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>البشرة</span>
+                <input id="doctorSkinInput" type="color" value="#c48a68" />
+              </label>
+              <label class="field">
+                <span>الشعر/الحجاب</span>
+                <input id="doctorHairColorInput" type="color" value="#1a1716" />
+              </label>
+            </div>
+            <div class="photo-row">
+              <label class="upload-btn">
+                📷 صورة للوش (اختياري)
+                <input id="doctorPhotoInput" type="file" accept="image/*" hidden />
+              </label>
+              <button id="doctorPhotoClear" class="text-btn hidden" type="button">حذف الصورة</button>
+            </div>
+          </section>
+
+          <!-- Patient Setup -->
+          <section class="char-box patient-box">
+            <h2>🛏️ المريضة</h2>
+            <label class="field">
+              <span>الاسم</span>
+              <input id="patientNameInput" type="text" maxlength="16" value="شهد" placeholder="اسم المريضة" />
+            </label>
+            <div class="row-fields">
+              <label class="field">
+                <span>الشكل</span>
+                <select id="patientStyleInput">
+                  <option value="hair">شعر</option>
+                  <option value="hijab" selected>حجاب</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>البشرة</span>
+                <input id="patientSkinInput" type="color" value="#f2cfc4" />
+              </label>
+              <label class="field">
+                <span>الشعر/الحجاب</span>
+                <input id="patientHairColorInput" type="color" value="#151517" />
+              </label>
+            </div>
+            <div class="photo-row">
+              <label class="upload-btn">
+                📷 صورة للوش (اختياري)
+                <input id="patientPhotoInput" type="file" accept="image/*" hidden />
+              </label>
+              <button id="patientPhotoClear" class="text-btn hidden" type="button">حذف الصورة</button>
+            </div>
+          </section>
+        </div>
+
+        <button id="startBtn" class="primary-btn" type="button">✨ يلا ندخل العيادة الـ 3D!</button>
+        <p class="privacy-note">🔒 الصور بتشتغل جوه جهازك فقط ومش بتتبعت لأي سيرفر.</p>
+      </div>
+    </div>
+
+    <!-- Diagnosis & Prescription Modal -->
+    <div id="reportModal" class="modal-backdrop hidden">
+      <div class="modal-card report-card" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+        <button id="closeReportBtn" class="modal-close" type="button" aria-label="إغلاق">×</button>
+        <div class="rx-header">
+          <div class="rx-symbol">Rx</div>
+          <div>
+            <h2 id="reportTitle">روشتة عيادة الدكتورة زينة</h2>
+            <div id="rxMeta" class="rx-meta">د. زينة • المريضة: شهد</div>
+          </div>
+        </div>
+
+        <div class="rx-vitals">
+          <div class="vital-chip"><span>الحرارة</span><strong id="rxTemp">--</strong></div>
+          <div class="vital-chip"><span>النبض</span><strong id="rxBpm">--</strong></div>
+          <div class="vital-chip"><span>الضغط</span><strong id="rxBp">--</strong></div>
+        </div>
+
+        <div class="rx-section">
+          <h3>التشخيص اللطيف</h3>
+          <p id="rxDiagnosis">لسه الكشف شغال! كمّلي الفحوصات عشان تطلع الروشتة كاملة.</p>
+        </div>
+
+        <div class="rx-section">
+          <h3>تعليمات الدكتورة</h3>
+          <ul id="rxAdvice" class="rx-list"></ul>
+        </div>
+
+        <div class="rx-footer">
+          <div class="signature-box rx-sig-row">
+            <img id="rxDoctorAvatar" class="rx-avatar hidden" alt="صورة الدكتورة" />
+            <div>
+              <span>توقيع الدكتورة</span>
+              <strong id="rxSignature">د. زينة 💕</strong>
+            </div>
+          </div>
+          <button id="newCaseBtn" class="primary-btn small-btn" type="button">🔄 حالة جديدة</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="lib/three.min.js"></script>
+  <script src="lib/OrbitControls.js"></script>
+  <script src="lib/faces.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
